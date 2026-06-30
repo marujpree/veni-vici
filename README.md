@@ -1,10 +1,10 @@
 # Web Development Project 4 - *Veni Vici*
 
-Submitted by: **Your Name Here**
+Submitted by: **Santiago Reyes**
 
 This web app: lets you discover random dog breeds pulled from The Dog API. Click "Discover" to fetch a new dog with its breed, origin, temperament, and life span. Click on the breed or origin to ban that value — banned dogs won't show up again until you un-ban them by clicking the chip in the ban list. A history panel keeps track of every dog you've seen this session.
 
-Time spent: **X** hours spent in total
+Time spent: **5** hours spent in total
 
 ## Required Features
 
