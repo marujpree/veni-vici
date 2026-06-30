@@ -9,7 +9,7 @@ Time spent: **5** hours spent in total
 ## Required Features
 
 The following **required** functionality is completed: 
-
+S
 - [x] **Application features a button that creates a new API fetch request on click and displays at least three attributes and an image obtained from the returned JSON data**
   - The type of attribute displayed for each image should be consistent across API calls (i.e. if you are using a cat API, and display the color, breed, and age in response to an initial API call, subsequent button clicks should also result in the color, breed, and age being displayed)
 - [x] **Only one item/data from API call response is viewable at a time and at least one image is displayed per API call**
