@@ -1,121 +1,128 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
 import './App.css'
+import { fetchRandomDog } from './dogApi'
+
+const ATTRIBUTES = [
+  { type: 'breed', label: 'Breed', clickable: true },
+  { type: 'origin', label: 'Origin', clickable: true },
+  { type: 'temperament', label: 'Temperament', clickable: false },
+  { type: 'lifeSpan', label: 'Life Span', clickable: false },
+]
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [dog, setDog] = useState(null)
+  const [banList, setBanList] = useState([])
+  const [history, setHistory] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+
+  const isBanned = (type, value) =>
+    banList.some((ban) => ban.type === type && ban.value === value)
+
+  const toggleBan = (type, value) => {
+    setBanList((prev) =>
+      isBanned(type, value)
+        ? prev.filter((ban) => !(ban.type === type && ban.value === value))
+        : [...prev, { type, value }],
+    )
+  }
+
+  const handleDiscover = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const newDog = await fetchRandomDog(banList)
+      setDog(newDog)
+      setHistory((prev) => [newDog, ...prev])
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <header>
+        <h1>🐾 Veni Vici!</h1>
+        <p>Discover random dog breeds. Click an attribute to ban it.</p>
+      </header>
 
-      <div className="ticks"></div>
+      <main>
+        <section className="discover-panel">
+          <button
+            type="button"
+            className="discover-btn"
+            onClick={handleDiscover}
+            disabled={loading}
+          >
+            {loading ? 'Fetching...' : 'Discover'}
+          </button>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          {error && <p className="error">{error}</p>}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+          {dog && (
+            <div className="dog-card">
+              <img src={dog.imageUrl} alt={dog.breed} className="dog-img" />
+              <ul className="attributes">
+                {ATTRIBUTES.map(({ type, label, clickable }) => {
+                  const value = dog[type]
+                  const banned = clickable && isBanned(type, value)
+                  return (
+                    <li
+                      key={type}
+                      className={[
+                        'attribute',
+                        clickable ? 'clickable' : '',
+                        banned ? 'banned' : '',
+                      ].join(' ')}
+                      onClick={clickable ? () => toggleBan(type, value) : undefined}
+                    >
+                      <strong>{label}:</strong> {value}
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        <section className="ban-list-panel">
+          <h2>Ban List</h2>
+          {banList.length === 0 ? (
+            <p className="empty">No banned attributes yet.</p>
+          ) : (
+            <ul className="ban-list">
+              {banList.map((ban) => (
+                <li
+                  key={`${ban.type}-${ban.value}`}
+                  className="ban-chip"
+                  onClick={() => toggleBan(ban.type, ban.value)}
+                >
+                  {ban.value} <span className="remove">&times;</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="history-panel">
+          <h2>History ({history.length})</h2>
+          {history.length === 0 ? (
+            <p className="empty">No dogs discovered yet.</p>
+          ) : (
+            <ul className="history-list">
+              {history.map((item, index) => (
+                <li key={`${item.id}-${index}`} className="history-item">
+                  <img src={item.imageUrl} alt={item.breed} />
+                  <span>{item.breed}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </main>
+    </div>
   )
 }
 
